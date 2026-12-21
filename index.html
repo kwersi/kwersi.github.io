@@ -1,575 +1,331 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>chud site</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-:root {
-    --bg: #0b0f14;
-    --card: #121821;
-    --card-hover: #18212d;
-    --inner-card: #0b0f14;
-    --border: #253142;
-    --text: #ffffff;
-    --muted: #93a2b7;
-    --accent: #5865f2;
-}
-
-body {
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 55px 24px 115px;
-    position: relative;
-    overflow-x: hidden;
-    isolation: isolate;
-}
-
-/* Original Animated Background */
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background:
-        radial-gradient(
-            circle at top center,
-            rgba(88,101,242,.15),
-            transparent 40%
-        ),
-        radial-gradient(
-            circle at bottom right,
-            rgba(124,58,237,.10),
-            transparent 35%
-        ),
-        radial-gradient(
-            circle at bottom left,
-            rgba(59,130,246,.08),
-            transparent 30%
-        );
-    pointer-events: none;
-    z-index: -1;
-    animation: glow 12s ease-in-out infinite alternate;
-}
-
-@keyframes glow {
-    from {
-        transform: scale(1);
-    }
-    to {
-        transform: scale(1.1);
-    }
-}
-
-/* Profile */
-
-.container {
-    width: 100%;
-    max-width: 560px;
-}
-
-.profile {
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.avatar {
-    width: 160px;
-    height: 160px;
-    display: block;
-    margin: 0 auto;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--border);
-    box-shadow:
-        0 0 40px rgba(88,101,242,.20),
-        0 0 100px rgba(124,58,237,.10);
-}
-
-h1 {
-    margin-top: 24px;
-    font-size: 2.2rem;
-    font-weight: 800;
-}
-
-.username {
-    margin-top: 10px;
-    color: var(--muted);
-}
-
-/* Social Links */
-
-.links {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.link {
-    width: 100%;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 18px 22px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    color: white;
-    text-decoration: none;
-    font-family: inherit;
-    text-align: left;
-    font-size: inherit;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.link:hover {
-    transform: translateY(-3px);
-    background: var(--card-hover);
-    border-color: #3d5068;
-}
-
-.icon {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.link-title {
-    font-size: 1rem;
-    font-weight: 600;
-}
-
-/* Steam Popup */
-
-.steam-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.75);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 3000;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .2s ease, visibility .2s ease;
-}
-
-.steam-overlay.show {
-    opacity: 1;
-    visibility: visible;
-}
-
-.steam-modal {
-    width: 100%;
-    max-width: 390px;
-    background: #121821;
-    border: 1px solid #334155;
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 20px 70px rgba(0,0,0,.65);
-    transform: translateY(12px) scale(.97);
-    transition: transform .2s ease;
-}
-
-.steam-overlay.show .steam-modal {
-    transform: translateY(0) scale(1);
-}
-
-.steam-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 22px;
-}
-
-.steam-modal-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.steam-modal-title img {
-    width: 28px;
-    height: 28px;
-}
-
-.steam-modal-title h2 {
-    font-size: 18px;
-    font-weight: 700;
-}
-
-.steam-close {
-    width: 32px;
-    height: 32px;
-    background: #1b2430;
-    border: 1px solid #334155;
-    border-radius: 9px;
-    color: #93a2b7;
-    font-size: 22px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.steam-close:hover {
-    background: #263548;
-    color: white;
-}
-
-.steam-accounts {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.steam-account {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 17px;
-    background: #0b0f14;
-    border: 1px solid #253142;
-    border-radius: 13px;
-    text-decoration: none;
-    color: white;
-    transition: .2s ease;
-}
-
-.steam-account:hover {
-    background: #18212d;
-    border-color: #5865f2;
-    transform: translateY(-2px);
-}
-
-.steam-account-icon {
-    width: 42px;
-    height: 42px;
-    background: #18212d;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-    font-weight: 800;
-    color: #60a5fa;
-    flex-shrink: 0;
-}
-
-.steam-account.alt .steam-account-icon {
-    color: #a78bfa;
-}
-
-.steam-account-info {
-    flex: 1;
-}
-
-.steam-account-name {
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.steam-account-arrow {
-    color: #93a2b7;
-    font-size: 19px;
-}
-
-/* Discord Notification */
-
-.toast {
-    position: fixed;
-    left: 50%;
-    bottom: 90px;
-    transform: translateX(-50%);
-    background: #1b2430;
-    border: 1px solid #334155;
-    color: white;
-    padding: 12px 18px;
-    border-radius: 12px;
-    opacity: 0;
-    pointer-events: none;
-    transition: .25s;
-    z-index: 2000;
-}
-
-.toast.show {
-    opacity: 1;
-}
-
-/* Mobile */
-
-@media (max-width: 600px) {
-    .avatar {
-        width: 130px;
-        height: 130px;
-    }
-
-    h1 {
-        font-size: 1.8rem;
-    }
-
-    .steam-modal {
-        padding: 20px;
-    }
-
-    .refresh-btn {
-        font-size: 11px;
-        padding: 8px 10px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    body::before {
-        animation: none;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <!-- Profile -->
-
-    <div class="profile">
-        <img src="dust.gif" alt="kwersi" class="avatar">
-        <h1>kwersi</h1>
-        <div class="username">@kwersi</div>
-    </div>
-
-    <!-- Social Links -->
-
-    <div class="links">
-
-        <a
-            class="link"
-            href="https://x.com/kwersi"
-            target="_blank"
-            rel="noopener noreferrer">
-            <img src="icons/x.svg" alt="X" class="icon">
-            <div class="link-title">twitter</div>
-        </a>
-
-        <button
-            class="link"
-            type="button"
-            onclick="openSteamPopup()">
-            <img src="icons/steam.svg" alt="Steam" class="icon">
-            <div class="link-title">steam</div>
-        </button>
-
-        <a
-            class="link"
-            href="https://www.faceit.com/en/players/kwersi"
-            target="_blank"
-            rel="noopener noreferrer">
-            <img src="icons/faceit.svg" alt="Faceit" class="icon">
-            <div class="link-title">faceit</div>
-        </a>
-
-        <button
-            class="link"
-            type="button"
-            onclick="copyDiscord()">
-            <img src="icons/discord.svg" alt="Discord" class="icon">
-            <div class="link-title">discord • @kwersi</div>
-        </button>
-
-        <!-- Twitch -->
-
-        <a
-            class="link"
-            href="https://www.twitch.tv/kwersi"
-            target="_blank"
-            rel="noopener noreferrer">
-
-            <img src="icons/twitch.svg" alt="Twitch" class="icon">
-
-            <div class="link-title">twitch</div>
-
-        </a>
-
-    </div>
-
-</div>
-
-<!-- Steam Account Popup -->
-
-<div
-    class="steam-overlay"
-    id="steamOverlay"
-    aria-hidden="true"
-    onclick="closeSteamPopup(event)">
-
-    <div
-        class="steam-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="steamModalTitle">
-
-        <div class="steam-modal-header">
-
-            <div class="steam-modal-title">
-                <img src="icons/steam.svg" alt="">
-                <h2 id="steamModalTitle">Steam Accounts</h2>
-            </div>
-
-            <button
-                class="steam-close"
-                type="button"
-                aria-label="Close popup"
-                onclick="closeSteamPopup()">
-                &times;
-            </button>
-
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kwersi</title>
+    <link rel="canonical" href="https://kwer.si/" />
+    <meta name="description" content="Find @kwersi on Steam, FACEIT, Twitch, Discord and X." />
+    <meta name="theme-color" content="#ff9dbd" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kwer.si/" />
+    <meta property="og:title" content="kwersi" />
+    <meta property="og:description" content="Find @kwersi on Steam, FACEIT, Twitch, Discord and X." />
+    <meta property="og:image" content="https://kwer.si/preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A Dust II picnic beside kwersi’s name and social icons." />
+    <meta property="og:video" content="https://kwer.si/preview.mp4" />
+    <meta property="og:video:secure_url" content="https://kwer.si/preview.mp4" />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta property="og:video:width" content="1200" />
+    <meta property="og:video:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@kwersi" />
+    <meta name="twitter:image" content="https://kwer.si/preview.jpg" />
+    <meta name="twitter:image:alt" content="A Dust II picnic beside kwersi’s name and social icons." />
+    <script>
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+      let preference;
+      try {
+        preference = localStorage.getItem("theme");
+      } catch {}
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.querySelector("#theme")?.setAttribute("aria-checked", String(theme === "dark"));
+      }
+      setTheme(preference || (systemTheme.matches ? "dark" : "light"));
+    </script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <figure>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="dust.webp" />
+          <img src="dust.gif" alt="A picnic by the double doors on Dust II" />
+        </picture>
+        <figcaption>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            stroke="var(--muted)"
+            fill="none"
+            stroke-width="1.5"
+          >
+            <circle cx="8" cy="8" r="5.5" />
+            <path d="M8 0v5m0 6v5M0 8h5m6 0h5" />
+          </svg>
+          de_dust2
+          <span
+            ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 11 11">
+              <path
+                fill="var(--accent)"
+                d="M1 2h1V1h2v1h1v1h1V2h1V1h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5v-1H4V9H3V8H2V7H1V6H0V3h1z"
+              /></svg
+            ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 11 11">
+              <path
+                fill="var(--accent)"
+                d="M1 2h1V1h2v1h1v1h1V2h1V1h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5v-1H4V9H3V8H2V7H1V6H0V3h1z"
+              /></svg
+            ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 11 11">
+              <path
+                fill="var(--accent)"
+                d="M1 2h1V1h2v1h1v1h1V2h1V1h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5v-1H4V9H3V8H2V7H1V6H0V3h1z"
+              /></svg
+          ></span>
+        </figcaption>
+      </figure>
+      <section>
+        <div class="identity">
+          <h1>
+            kwersi<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="var(--accent)">
+              <path
+                d="M18 5h4v8h4v6h6v4h7v4h-7v4h-6v6h-4v8h-4v-8h-4v-6H8v-4H1v-4h7v-4h6v-6h4zM37 0h3v6h6v3h-6v6h-3V9h-6V6h6z"
+              />
+            </svg>
+          </h1>
+          <button id="theme" role="switch" aria-label="Dark mode" aria-checked="false">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+            </svg>
+          </button>
         </div>
+        <p>@kwersi</p>
+        <nav aria-label="Social profiles">
+          <a href="https://x.com/kwersi" target="_blank" rel="noopener noreferrer">
+            <span class="icon"
+              ><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+                <path
+                  fill="currentColor"
+                  fill-rule="evenodd"
+                  d="M1 2h6.9l5.5 7.3L19.7 2H22l-7.5 8.7L23 22h-6.9l-5.8-7.7L3.7 22H1.4l7.8-9.1zM4.4 3.7l12.6 16.6h2.6L7 3.7z"
+                /></svg></span
+            >Twitter
 
-        <div class="steam-accounts">
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--muted)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+            >
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
+          <button id="steam" aria-haspopup="dialog">
+            <span class="icon"><img src="icons/steam.svg" alt="" /></span>Steam
+            <small>2 accounts</small>
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--muted)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <a href="https://www.faceit.com/en/players/kwersi" target="_blank" rel="noopener noreferrer">
+            <span class="icon"><img src="icons/faceit.svg" alt="" /></span>FACEIT
 
-            <a
-                class="steam-account"
-                href="https://steamcommunity.com/profiles/76561198354031646"
-                target="_blank"
-                rel="noopener noreferrer">
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--muted)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+            >
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
+          <button id="discord" aria-label="Copy Discord username @kwersi">
+            <span class="icon"><img src="icons/discord.svg" alt="" /></span>Discord
+            <small>@kwersi</small>
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--muted)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+            >
+              <path
+                d="M10 15H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3 M11 9h8q2 0 2 2v8q0 2-2 2h-8q-2 0-2-2v-8q0-2 2-2Z"
+              />
+            </svg>
+          </button>
+          <a href="https://www.twitch.tv/kwersi" target="_blank" rel="noopener noreferrer">
+            <span class="icon"><img src="icons/twitch.svg" alt="" /></span>Twitch
 
-                <div class="steam-account-icon">M</div>
-
-                <div class="steam-account-info">
-                    <div class="steam-account-name">Main</div>
-                </div>
-
-                <span class="steam-account-arrow">↗</span>
-
-            </a>
-
-            <a
-                class="steam-account alt"
-                href="https://steamcommunity.com/profiles/76561199041184194/"
-                target="_blank"
-                rel="noopener noreferrer">
-
-                <div class="steam-account-icon">A</div>
-
-                <div class="steam-account-info">
-                    <div class="steam-account-name">Alt</div>
-                </div>
-
-                <span class="steam-account-arrow">↗</span>
-
-            </a>
-
-        </div>
-
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--muted)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+            >
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
+        </nav>
+      </section>
+    </main>
+    <dialog aria-labelledby="accounts">
+      <header>
+        <img src="icons/steam.svg" alt="" />
+        <h2 id="accounts">Steam accounts</h2>
+        <button aria-label="Close" autofocus>
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M6 6l12 12M6 18 18 6" />
+          </svg>
+        </button>
+      </header>
+      <a
+        href="https://steamcommunity.com/profiles/76561198354031646"
+        target="_blank"
+        rel="noopener noreferrer"
+        ><img width="44" height="44" alt="" src="icons/main.jpg" /><span class="account"
+          >Main<small>76561198354031646</small></span
+        ><svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--muted)"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.9"
+        >
+          <path d="M5 19 19 5M6 5h13v13" /></svg
+      ></a>
+      <a
+        href="https://steamcommunity.com/profiles/76561199041184194/"
+        target="_blank"
+        rel="noopener noreferrer"
+        ><img width="44" height="44" alt="" src="icons/alt.jpg" /><span class="account"
+          >Alt<small>76561199041184194</small></span
+        ><svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--muted)"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.9"
+        >
+          <path d="M5 19 19 5M6 5h13v13" /></svg
+      ></a>
+    </dialog>
+    <div role="status" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" fill-rule="evenodd">
+        <path fill="currentColor" d="M1 10h4v4h4v4h2v-4h3v-4h3V6h3V3h4v6h-3v4h-3v4h-3v4H6v-4H3v-3H1z" />
+      </svg>
+      Copied <strong>@kwersi</strong>
     </div>
+    <script>
+      const toggle = document.querySelector("#theme");
+      setTheme(document.documentElement.dataset.theme);
+      toggle.onclick = () => {
+        preference = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        setTheme(preference);
+        try {
+          localStorage.setItem("theme", preference);
+        } catch {}
+      };
+      systemTheme.onchange = (event) => {
+        if (!preference) setTheme(event.matches ? "dark" : "light");
+      };
 
-</div>
-
-<!-- Discord Notification -->
-
-<div id="toast" class="toast" role="status">
-    Copied Discord username: @kwersi
-</div>
-
-<script>
-
-/* Steam Popup */
-
-let steamPreviousFocus = null;
-
-function openSteamPopup() {
-    const overlay = document.getElementById("steamOverlay");
-
-    steamPreviousFocus = document.activeElement;
-    overlay.classList.add("show");
-    overlay.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-
-    overlay.querySelector(".steam-close").focus();
-}
-
-function closeSteamPopup(event) {
-    const overlay = document.getElementById("steamOverlay");
-
-    if (event && event.target !== overlay) return;
-
-    overlay.classList.remove("show");
-    overlay.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-
-    if (steamPreviousFocus) {
-        steamPreviousFocus.focus();
-    }
-}
-
-document.addEventListener("keydown", function(event) {
-    const overlay = document.getElementById("steamOverlay");
-
-    if (!overlay.classList.contains("show")) return;
-
-    if (event.key === "Escape") {
-        closeSteamPopup();
-        return;
-    }
-
-    if (event.key === "Tab") {
-        const elements = Array.from(
-            overlay.querySelectorAll("button, a[href]")
-        );
-
-        const first = elements[0];
-        const last = elements[elements.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
+      const modal = document.querySelector("dialog");
+      const closeButton = modal.querySelector("button");
+      const lastAccount = modal.querySelector("a:last-child");
+      document.querySelector("#steam").onclick = () => modal.showModal();
+      closeButton.onclick = () => modal.close();
+      modal.onclick = (event) => {
+        if (event.target !== modal || !event.detail) return;
+        const rect = modal.getBoundingClientRect();
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
+          modal.close();
+      };
+      modal.onkeydown = (event) => {
+        if (event.key !== "Tab") return;
+        const boundary = event.shiftKey ? closeButton : lastAccount;
+        if (document.activeElement === boundary) {
+          event.preventDefault();
+          (event.shiftKey ? lastAccount : closeButton).focus();
         }
-    }
-});
+      };
 
-/* Discord Copy */
-
-let toastTimeout;
-
-function copyDiscord() {
-    navigator.clipboard.writeText("@kwersi")
-        .then(() => {
-            const toast = document.getElementById("toast");
-
-            toast.classList.add("show");
-            clearTimeout(toastTimeout);
-
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove("show");
-            }, 2000);
-        })
-        .catch(() => {
-            alert("Discord username: @kwersi");
-        });
-}
-
-</script>
-
-</body>
+      const toast = document.querySelector("[role=status]");
+      let timer;
+      document.querySelector("#discord").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText("@kwersi");
+          toast.hidden = false;
+          clearTimeout(timer);
+          timer = setTimeout(() => (toast.hidden = true), 2000);
+        } catch {
+          window.prompt("Copy Discord username", "@kwersi");
+        }
+      };
+    </script>
+  </body>
 </html>
